@@ -1,0 +1,61 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: rahatnet
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: '0'
+        autoscaling.knative.dev/maxScale: '5'
+    spec:
+      serviceAccountName: rahatnet-runner@PROJECT_ID.iam.gserviceaccount.com
+      containerConcurrency: 80
+      timeoutSeconds: 60
+      containers:
+        - image: REGION-docker.pkg.dev/PROJECT_ID/rahatnet/rahatnet:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: DEMO_MODE
+              value: 'false'
+            - name: GEMINI_MODEL
+              value: gemini-2.5-flash
+            - name: USE_FIRESTORE
+              value: 'true'
+            - name: FIRESTORE_PROJECT_ID
+              value: PROJECT_ID
+            - name: USE_SECRET_MANAGER
+              value: 'true'
+            - name: GCP_PROJECT_ID
+              value: PROJECT_ID
+            - name: GOOGLE_MAPS_BROWSER_KEY
+              value: '' # Optionally inject referrer-restricted browser Maps key
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: GEMINI_API_KEY
+                  key: latest
+            - name: GOOGLE_MAPS_SERVER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: GOOGLE_MAPS_SERVER_KEY
+                  key: latest
+            - name: COORDINATOR_AUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: COORDINATOR_AUTH_SECRET
+                  key: latest
+            - name: COORDINATOR_PASSCODE
+              valueFrom:
+                secretKeyRef:
+                  name: COORDINATOR_PASSCODE
+                  key: latest
+          resources:
+            limits:
+              cpu: '1'
+              memory: 512Mi
