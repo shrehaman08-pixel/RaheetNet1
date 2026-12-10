@@ -104,6 +104,11 @@ npm run dev
    - Store secrets in Secret Manager (`GEMINI_API_KEY`, `GOOGLE_MAPS_SERVER_KEY`, `COORDINATOR_AUTH_SECRET`, `COORDINATOR_PASSCODE`).
    - Build & push container from `Dockerfile`, update `PROJECT_ID` / `REGION` in `deploy/cloudrun-service.yaml`, and deploy via `gcloud run services replace deploy/cloudrun-service.yaml`.
 
+### C. Vercel Deployment (Frontend + Serverless API)
+RahatNet includes `vercel.json` and the serverless Express handler `api/index.ts`:
+- `vercel.json` builds the React + Vite frontend (`npm run build:ui` → `dist/ui`) and rewrites `/api/*` requests to `api/index.ts`.
+- Import the repository in Vercel or deploy via `vercel --prod` after setting environment variables in Project Settings (leave `DEMO_MODE=true` for zero-key Demo Mode, or configure `GEMINI_API_KEY`, `GOOGLE_MAPS_SERVER_KEY`, `GOOGLE_MAPS_BROWSER_KEY`, `USE_FIRESTORE=true`, `COORDINATOR_AUTH_SECRET`, and `COORDINATOR_PASSCODE` for live persistence across serverless invocations).
+
 ---
 
 ## 6. Running Tests, Lint & Typecheck
@@ -127,6 +132,7 @@ Test coverage includes:
   - `sosToDelivery.test.ts`: End-to-end multilingual SOS → autonomous dispatch / human approval → delivery, plus mocked Gemini/Weather/Routes caching.
   - `vetoAndReplan.test.ts`: Safety Guardian veto → revised plan → live Coordinator Disrupt re-plan.
   - `noSafeRoute.test.ts`: Complete corridor blockage → `ESCALATED_NO_SAFE_ROUTE` with zero leaked inventory reservations.
+  - `vercelEntry.test.ts`: Vercel serverless handler (`api/index.ts`) routing `/api/health` and `/api/sos`.
 
 Additional checks:
 ```bash

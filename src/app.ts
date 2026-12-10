@@ -25,6 +25,7 @@ export interface CreateAppOptions {
   store?: DataStore;
   fetchImpl?: typeof fetch;
   staticUiDir?: string;
+  serveStaticUi?: boolean;
 }
 
 export function createStoreFromConfig(config: AppConfig): DataStore {
@@ -80,8 +81,9 @@ export function createApp(options: CreateAppOptions = {}): {
   app.use('/api', createHazardsRouter(store));
   app.use('/api', createNegotiationRouter(store));
 
+  const serveStaticUi = options.serveStaticUi ?? true;
   const uiDir = options.staticUiDir ?? path.resolve(process.cwd(), 'dist', 'ui');
-  if (fs.existsSync(uiDir)) {
+  if (serveStaticUi && fs.existsSync(uiDir)) {
     app.use(express.static(uiDir));
     app.get(/^\/(?!api\/).*/, (_req, res) => {
       res.sendFile(path.join(uiDir, 'index.html'));
